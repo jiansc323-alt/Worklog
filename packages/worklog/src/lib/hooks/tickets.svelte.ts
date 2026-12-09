@@ -7,6 +7,7 @@ import {
     type UndoRedoEvent,
 } from '$lib/hooks/undo-redo.svelte';
 import { TicketEvents } from '$lib/hooks/events.svelte';
+import { writeCompletionNote } from '$lib/integrations/obsidian.svelte';
 
 
 // ── Module-level shared state ──────────────────────────────────────────────
@@ -256,6 +257,11 @@ export function getTickets(
         if (statusChanged) {
             _counts[oldTicket!.status] = Math.max(0, (_counts[oldTicket!.status] ?? 0) - 1);
             _counts[input.status!] = (_counts[input.status!] ?? 0) + 1;
+
+            // Integration: write a completion note to Obsidian.
+            if (input.status === 'done') {
+                void writeCompletionNote(workspacePath, ticket);
+            }
         }
 
         // Push undo event — capture only the fields that actually changed

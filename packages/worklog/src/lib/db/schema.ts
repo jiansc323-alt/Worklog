@@ -1,4 +1,4 @@
-export const SCHEMA_VERSION = 16;
+export const SCHEMA_VERSION = 17;
 
 export const CREATE_TABLES = `
   CREATE TABLE IF NOT EXISTS workspace_meta (
@@ -102,4 +102,13 @@ export const CREATE_TABLES = `
   );
 
   CREATE INDEX IF NOT EXISTS idx_day_plans_date ON day_plans(plan_date);
+
+  CREATE TABLE IF NOT EXISTS obsidian_config (
+    id          INTEGER PRIMARY KEY CHECK (id = 1),
+    vault_path  TEXT NOT NULL DEFAULT '',
+    notes_folder TEXT NOT NULL DEFAULT 'Worklog',
+    template    TEXT NOT NULL DEFAULT '',
+    created_at  TEXT NOT NULL,
+    updated_at  TEXT NOT NULL
+  );
 `;

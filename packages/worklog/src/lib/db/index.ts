@@ -7,6 +7,8 @@ export * as SettingsRepo from './repositories/settings.repo';
 export * as EventRepo from './repositories/event.repo';
 export * as DayPlanRepo from './repositories/day-plan.repo';
 export type { DayPlan, DayPeriod } from './repositories/day-plan.repo';
+export * as ObsidianConfigRepo from './repositories/obsidian-config.repo';
+export type { ObsidianConfig } from './repositories/obsidian-config.repo';
 export type {
     EntityType,
     EventType,

@@ -83,7 +83,11 @@
     } from "carbon-icons-svelte";
     import { getWorkspaceShellContext } from "$lib/hooks/workspace-shell-context";
     import { seedDatabase, seedLazyLoadingTest } from "$lib/db/seed";
-    import { EventRepo, type EventRecord } from "$lib/db";
+    import { EventRepo, ObsidianConfigRepo, type EventRecord } from "$lib/db";
+    import {
+        DEFAULT_OBSIDIAN_TEMPLATE,
+        OBSIDIAN_TEMPLATE_VARIABLES,
+    } from "$lib/integrations/obsidian-template";
     import { Time } from "carbon-icons-svelte";
 
     type SettingsCategory =
@@ -156,6 +160,14 @@
     let editingTypeName = $state("");
     let editingTypeColor = $state("");
 
+    // ── Obsidian Integration State ────────────────────────────────────────
+    let obsidianVaultPath = $state("");
+    let obsidianNotesFolder = $state("Worklog");
+    let obsidianTemplate = $state(DEFAULT_OBSIDIAN_TEMPLATE);
+    let obsidianLoading = $state(false);
+    let obsidianSaving = $state(false);
+    let obsidianLoaded = $state(false);
+
     async function handleAddType() {
         if (!newTypeName.trim()) return;
         await ticketTypesApi.create({
@@ -181,6 +193,77 @@
 
     async function handleSetDefaultType(id: string) {
         await ticketTypesApi.update(id, { is_default: true });
+    }
+
+    // ── Obsidian Integration ──────────────────────────────────────────────
+    async function loadObsidianConfig() {
+        if (!workspace.path) return;
+        obsidianLoading = true;
+        try {
+            const db = await getDb(workspace.path);
+            const config = await ObsidianConfigRepo.get(db);
+            obsidianVaultPath = config.vault_path;
+            obsidianNotesFolder = config.notes_folder;
+            obsidianTemplate = config.template.trim()
+                ? config.template
+                : DEFAULT_OBSIDIAN_TEMPLATE;
+        } catch (error) {
+            notifications.add({
+                kind: "error",
+                title: m.settings_obsidian_load_failed(),
+                subtitle: String(error),
+                timeout: 5000,
+            });
+        } finally {
+            obsidianLoading = false;
+        }
+    }
+
+    $effect(() => {
+        if (
+            workspace.status !== "ready" ||
+            !workspace.path ||
+            obsidianLoaded
+        ) {
+            return;
+        }
+        obsidianLoaded = true;
+        void loadObsidianConfig();
+    });
+
+    async function pickObsidianVault() {
+        const { open } = await import("@tauri-apps/plugin-dialog");
+        const selected = await open({ directory: true, multiple: false });
+        if (typeof selected === "string") {
+            obsidianVaultPath = selected;
+        }
+    }
+
+    async function saveObsidianSettings() {
+        if (!workspace.path) return;
+        obsidianSaving = true;
+        try {
+            const db = await getDb(workspace.path);
+            await ObsidianConfigRepo.save(db, {
+                vault_path: obsidianVaultPath.trim(),
+                notes_folder: obsidianNotesFolder.trim() || "Worklog",
+                template: obsidianTemplate,
+            });
+            notifications.add({
+                kind: "success",
+                title: m.settings_obsidian_saved(),
+                timeout: 3000,
+            });
+        } catch (error) {
+            notifications.add({
+                kind: "error",
+                title: m.settings_obsidian_save_failed(),
+                subtitle: String(error),
+                timeout: 5000,
+            });
+        } finally {
+            obsidianSaving = false;
+        }
     }
 
     // ── Sync state ─────────────────────────────────────────────────────────
@@ -1211,6 +1294,82 @@
                             </div>
                         </section>
                     {/if}
+
+                    {#if matchesSearch("Obsidian Vault Notes Template Integration")}
+                        <section class="settings-section">
+                            <h2>{m.settings_obsidian_title()}</h2>
+                            <p class="section-desc">
+                                {m.settings_obsidian_desc()}
+                            </p>
+                            <div class="settings-card">
+                                {#if obsidianLoading}
+                                    <InlineLoading
+                                        description={m.settings_obsidian_loading()}
+                                    />
+                                {:else}
+                                    <div class="obsidian-form">
+                                        <div class="obsidian-vault-row">
+                                            <div class="obsidian-vault-input">
+                                                <TextInput
+                                                    labelText={m.settings_obsidian_vault()}
+                                                    placeholder="C:/Users/you/Documents/ObsidianVault"
+                                                    bind:value={obsidianVaultPath}
+                                                />
+                                            </div>
+                                            <Button
+                                                kind="ghost"
+                                                icon={Folder}
+                                                onclick={pickObsidianVault}
+                                            >
+                                                {m.settings_obsidian_browse()}
+                                            </Button>
+                                        </div>
+
+                                        <div>
+                                            <TextInput
+                                                labelText={m.settings_obsidian_folder()}
+                                                placeholder="Worklog"
+                                                bind:value={obsidianNotesFolder}
+                                            />
+                                            <p class="field-hint">
+                                                {m.settings_obsidian_folder_hint()}
+                                            </p>
+                                        </div>
+
+                                        <div>
+                                            <TextArea
+                                                labelText={m.settings_obsidian_template()}
+                                                bind:value={obsidianTemplate}
+                                                rows={18}
+                                            />
+                                            <p class="field-hint">
+                                                {m.settings_obsidian_template_hint()}
+                                                <span class="template-vars">
+                                                    {#each OBSIDIAN_TEMPLATE_VARIABLES as variable}
+                                                        <code
+                                                            >{`{{${variable}}}`}</code
+                                                        >
+                                                    {/each}
+                                                </span>
+                                            </p>
+                                        </div>
+
+                                        <div>
+                                            <Button
+                                                kind="primary"
+                                                onclick={saveObsidianSettings}
+                                                disabled={obsidianSaving}
+                                            >
+                                                {obsidianSaving
+                                                    ? m.settings_obsidian_saving()
+                                                    : m.settings_obsidian_save()}
+                                            </Button>
+                                        </div>
+                                    </div>
+                                {/if}
+                            </div>
+                        </section>
+                    {/if}
                 </div>
             {/if}
 
@@ -2013,6 +2172,45 @@
         color: var(--cds-text-secondary);
         margin: -0.75rem 0 0.5rem 0;
         max-width: 600px;
+    }
+
+    .obsidian-form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+    }
+
+    .obsidian-vault-row {
+        display: flex;
+        align-items: flex-end;
+        gap: 0.5rem;
+    }
+
+    .obsidian-vault-input {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .field-hint {
+        margin: 0.25rem 0 0;
+        font-size: 0.75rem;
+        line-height: 1.4;
+        color: var(--cds-text-02);
+    }
+
+    .template-vars {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        margin-left: 0.25rem;
+    }
+
+    .template-vars code {
+        font-family: var(--cds-code-01-font-family, "IBM Plex Mono", monospace);
+        font-size: 0.6875rem;
+        padding: 0 0.25rem;
+        background: var(--cds-ui-03);
+        border-radius: 3px;
     }
 
     .settings-grid {

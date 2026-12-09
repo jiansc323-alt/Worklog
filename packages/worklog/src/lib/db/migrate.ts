@@ -491,6 +491,23 @@ async function migrate_v16(db: Database) {
     );
 }
 
+/**
+ * Migration v17:
+ * Add obsidian_config table (machine-local Obsidian integration settings).
+ */
+async function migrate_v17(db: Database) {
+    await db.execute(`
+        CREATE TABLE IF NOT EXISTS obsidian_config (
+            id          INTEGER PRIMARY KEY CHECK (id = 1),
+            vault_path  TEXT NOT NULL DEFAULT '',
+            notes_folder TEXT NOT NULL DEFAULT 'Worklog',
+            template    TEXT NOT NULL DEFAULT '',
+            created_at  TEXT NOT NULL,
+            updated_at  TEXT NOT NULL
+        )
+    `);
+}
+
 export async function runMigrations(db: Database): Promise<void> {
     const rows = await db.select<{ schema_version: number }[]>(
         `SELECT schema_version FROM workspace_meta WHERE id = 1`
@@ -558,6 +575,10 @@ export async function runMigrations(db: Database): Promise<void> {
 
     if (current < 16) {
         await migrate_v16(db);
+    }
+
+    if (current < 17) {
+        await migrate_v17(db);
     }
 
     await db.execute(

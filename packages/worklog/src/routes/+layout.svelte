@@ -23,6 +23,7 @@
 
 	import "carbon-components-svelte/css/all.css";
 	import { Loading, NotificationQueue } from "carbon-components-svelte";
+	import ObsidianNoteToast from "$lib/components/app/integrations/obsidian-note-toast.svelte";
 	import "./layout.css";
 	// @ts-ignore
 	import AppToolbar from "$lib/components/app/layout/toolbar/app-toolbar.svelte";
@@ -317,6 +318,9 @@
 
 <!-- Global Notifications Queue -->
 <NotificationQueue bind:this={notifications.queue} />
+
+<!-- Obsidian completion-note result toast -->
+<ObsidianNoteToast />
 
 <style>
 	:global(html),

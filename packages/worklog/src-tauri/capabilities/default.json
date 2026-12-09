@@ -23,6 +23,7 @@
     "store:allow-save",
     "dialog:allow-open",
     "dialog:allow-save",
+    "shell:allow-open",
     "fs:default",
     "fs:write-all",
     {
