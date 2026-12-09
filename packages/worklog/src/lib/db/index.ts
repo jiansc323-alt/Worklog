@@ -5,6 +5,8 @@ export * as TicketRepo from './repositories/ticket.repo';
 export * as TicketTypeRepo from './repositories/ticket-type.repo';
 export * as SettingsRepo from './repositories/settings.repo';
 export * as EventRepo from './repositories/event.repo';
+export * as DayPlanRepo from './repositories/day-plan.repo';
+export type { DayPlan, DayPeriod } from './repositories/day-plan.repo';
 export type {
     EntityType,
     EventType,

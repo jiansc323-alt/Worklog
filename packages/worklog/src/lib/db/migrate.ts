@@ -469,6 +469,28 @@ async function migrate_v15(db: Database) {
     }
 }
 
+/**
+ * Migration v16:
+ * Add day_plans table for the "My Day" view — lets users assign
+ * tickets to morning / afternoon / evening on a given date.
+ */
+async function migrate_v16(db: Database) {
+    await db.execute(`
+        CREATE TABLE IF NOT EXISTS day_plans (
+            plan_date   TEXT NOT NULL,
+            ticket_id   TEXT NOT NULL,
+            period      TEXT NOT NULL CHECK (period IN ('morning', 'afternoon', 'evening')),
+            position    REAL NOT NULL DEFAULT 0,
+            created_at  TEXT NOT NULL,
+            updated_at  TEXT NOT NULL,
+            PRIMARY KEY (plan_date, ticket_id)
+        )
+    `);
+    await db.execute(
+        `CREATE INDEX IF NOT EXISTS idx_day_plans_date ON day_plans(plan_date)`,
+    );
+}
+
 export async function runMigrations(db: Database): Promise<void> {
     const rows = await db.select<{ schema_version: number }[]>(
         `SELECT schema_version FROM workspace_meta WHERE id = 1`
@@ -532,6 +554,10 @@ export async function runMigrations(db: Database): Promise<void> {
 
     if (current < 15) {
         await migrate_v15(db);
+    }
+
+    if (current < 16) {
+        await migrate_v16(db);
     }
 
     await db.execute(

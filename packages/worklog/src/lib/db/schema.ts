@@ -1,4 +1,4 @@
-export const SCHEMA_VERSION = 15;
+export const SCHEMA_VERSION = 16;
 
 export const CREATE_TABLES = `
   CREATE TABLE IF NOT EXISTS workspace_meta (
@@ -90,4 +90,16 @@ export const CREATE_TABLES = `
   CREATE INDEX IF NOT EXISTS idx_events_entity ON events(entity_type, entity_id);
   CREATE INDEX IF NOT EXISTS idx_events_type ON events(event_type);
   CREATE INDEX IF NOT EXISTS idx_events_created_at ON events(created_at);
+
+  CREATE TABLE IF NOT EXISTS day_plans (
+    plan_date   TEXT NOT NULL,
+    ticket_id   TEXT NOT NULL,
+    period      TEXT NOT NULL CHECK (period IN ('morning', 'afternoon', 'evening')),
+    position    REAL NOT NULL DEFAULT 0,
+    created_at  TEXT NOT NULL,
+    updated_at  TEXT NOT NULL,
+    PRIMARY KEY (plan_date, ticket_id)
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_day_plans_date ON day_plans(plan_date);
 `;

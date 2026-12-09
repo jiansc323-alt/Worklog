@@ -8,6 +8,7 @@
         Archive,
         Calendar,
         Dashboard,
+        Sun,
     } from "carbon-icons-svelte";
     import { page } from "$app/stores";
     import * as m from "$lib/paraglide/messages.js";
@@ -328,6 +329,15 @@
                 class="workspace-global-btn {$page.url.pathname === '/workspace/overview' ? 'active' : ''}"
             >
                 {m.sidebar_overview()}
+            </Button>
+            <Button
+                href="/workspace/my-day"
+                kind="ghost"
+                size="default"
+                icon={Sun}
+                class="workspace-global-btn {$page.url.pathname === '/workspace/my-day' ? 'active' : ''}"
+            >
+                {m.sidebar_my_day()}
             </Button>
             <Button
                 href="/workspace/calendar"
