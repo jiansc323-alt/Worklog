@@ -52,6 +52,9 @@ export async function writeCompletionNote(
         // Integration disabled until a vault is configured.
         if (!config.vault_path.trim()) return;
 
+        // Simple tasks (brief explicitly skipped) do not get a summary note.
+        if (ticket.brief_state === "skipped") return;
+
         const board = await BoardRepo.getBoardById(db, ticket.board_id);
         const folderName = (config.notes_folder || "Worklog").trim();
         const fileName = `${ticket.id} ${sanitizeFileName(ticket.title)}.md`;
