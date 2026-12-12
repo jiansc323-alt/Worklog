@@ -270,6 +270,23 @@
                 </div>
 
                 <div class="ticket-meta">
+                    {#if ticket.brief_state === "filled"}
+                        <span
+                            class="meta-item meta-brief meta-brief--filled"
+                            title={m.brief_badge_filled()}
+                        >
+                            <Document size={14} />
+                            <span>{m.brief_badge_filled()}</span>
+                        </span>
+                    {:else if ticket.brief_state !== "skipped" && (ticket.status === "todo" || ticket.status === "in_progress")}
+                        <span
+                            class="meta-item meta-brief meta-brief--missing"
+                            title={m.brief_badge_missing()}
+                        >
+                            <Warning size={14} />
+                            <span>{m.brief_badge_missing()}</span>
+                        </span>
+                    {/if}
                     {#if ticket.comments?.length}
                         <span class="meta-item">
                             <ChatBot size={14} />
@@ -447,6 +464,16 @@
 
     .meta-item.overdue {
         color: var(--cds-support-01);
+        font-weight: 500;
+    }
+
+    .meta-brief--filled {
+        color: var(--cds-interactive-01, #0f62fe);
+        font-weight: 500;
+    }
+
+    .meta-brief--missing {
+        color: var(--cds-support-03, #f1c21b);
         font-weight: 500;
     }
 

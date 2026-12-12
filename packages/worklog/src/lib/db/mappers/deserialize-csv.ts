@@ -1,4 +1,4 @@
-import type { Ticket, TicketStatus, TicketPriority, TicketType } from '$lib/components/app/types';
+import type { Ticket, TicketStatus, TicketPriority, TicketType, BriefState, BriefItem } from '$lib/components/app/types';
 
 /**
  * Parses a CSV line respecting quoted fields.
@@ -78,6 +78,16 @@ export function csvToTickets(csvContent: string, boardId?: string): Ticket[] {
             }
         }
 
+        let briefItems: BriefItem[] = [];
+        if (row.brief_items) {
+            try {
+                const parsed = JSON.parse(row.brief_items);
+                if (Array.isArray(parsed)) briefItems = parsed;
+            } catch {
+                briefItems = [];
+            }
+        }
+
         const ticket: Ticket = {
             id: row.id || '',
             board_id: row.board_id || boardId || '',
@@ -91,6 +101,9 @@ export function csvToTickets(csvContent: string, boardId?: string): Ticket[] {
             start_date: row.start_date || null,
             labels,
             comments,
+            brief_items: briefItems,
+            brief_state: (row.brief_state || 'none') as BriefState,
+            brief_updated_at: row.brief_updated_at || null,
             created_at: row.created_at || new Date().toISOString(),
             updated_at: row.updated_at || new Date().toISOString(),
         };

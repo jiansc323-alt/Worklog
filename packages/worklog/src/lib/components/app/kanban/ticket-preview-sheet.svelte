@@ -32,6 +32,7 @@
         ChevronUp,
     } from "carbon-icons-svelte";
     import MarkdownViewer from "../common/markdown-viewer.svelte";
+    import BriefSection from "../brief/brief-section.svelte";
     import {
         type Ticket,
         type TicketStatus,
@@ -411,6 +412,9 @@
                     {/if}
                 </section>
             {/if}
+
+            <!-- ── Start brief ────────────────────────────────────────────── -->
+            <BriefSection {ticket} />
 
             <!-- ── Labels ─────────────────────────────────────────────────── -->
             {#if ticket.labels?.length}

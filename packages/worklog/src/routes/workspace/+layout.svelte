@@ -4,6 +4,7 @@
     import { Dashboard } from "carbon-icons-svelte";
 
     import WorkspaceSidebar from "$lib/components/app/layout/workspace/workspace-sidebar.svelte";
+    import BriefModal from "$lib/components/app/brief/brief-modal.svelte";
     import { getBoards } from "$lib/hooks/boards.svelte";
     import { useTicketTypes } from "$lib/hooks/ticket-types.svelte";
     import {
@@ -155,6 +156,9 @@
         </main>
     {/if}
 </Content>
+
+<!-- Start-brief modal (backlog → todo) -->
+<BriefModal />
 
 <style>
     .workspace-state {

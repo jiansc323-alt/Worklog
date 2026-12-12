@@ -508,6 +508,26 @@ async function migrate_v17(db: Database) {
     `);
 }
 
+/**
+ * Migration v18:
+ * Add start-brief fields to tickets (filled on backlog → todo).
+ */
+async function migrate_v18(db: Database) {
+    const statements = [
+        `ALTER TABLE tickets ADD COLUMN brief_items TEXT NOT NULL DEFAULT '[]'`,
+        `ALTER TABLE tickets ADD COLUMN brief_state TEXT NOT NULL DEFAULT 'none'`,
+        `ALTER TABLE tickets ADD COLUMN brief_updated_at TEXT`,
+    ];
+
+    for (const statement of statements) {
+        try {
+            await db.execute(statement);
+        } catch {
+            // Column already exists on fresh installations with updated schema.
+        }
+    }
+}
+
 export async function runMigrations(db: Database): Promise<void> {
     const rows = await db.select<{ schema_version: number }[]>(
         `SELECT schema_version FROM workspace_meta WHERE id = 1`
@@ -579,6 +599,10 @@ export async function runMigrations(db: Database): Promise<void> {
 
     if (current < 17) {
         await migrate_v17(db);
+    }
+
+    if (current < 18) {
+        await migrate_v18(db);
     }
 
     await db.execute(

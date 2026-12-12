@@ -70,12 +70,15 @@ export async function importSnapshot(
                             board_id = ?, title = ?, description = ?, status = ?,
                             priority = ?, ticket_type = ?, position = ?,
                             due_date = ?, start_date = ?, labels = ?, comments = ?,
+                            brief_items = ?, brief_state = ?, brief_updated_at = ?,
                             updated_at = ?
                         WHERE id = ?`,
                         [
                             ticket.board_id, ticket.title, ticket.description, ticket.status,
                             ticket.priority, ticket.ticket_type, ticket.position,
                             ticket.due_date, ticket.start_date, labelsJson, commentsJson,
+                            JSON.stringify(ticket.brief_items ?? []),
+                            ticket.brief_state ?? 'none', ticket.brief_updated_at ?? null,
                             ticket.updated_at || now, ticket.id
                         ]
                     );
@@ -88,12 +91,15 @@ export async function importSnapshot(
                     `INSERT INTO tickets (
                         id, board_id, title, description, status, priority,
                         ticket_type, position, due_date, start_date,
-                        labels, comments, created_at, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                        labels, comments, brief_items,
+                        brief_state, brief_updated_at, created_at, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                     [
                         ticket.id, ticket.board_id, ticket.title, ticket.description,
                         ticket.status, ticket.priority, ticket.ticket_type, ticket.position,
                         ticket.due_date, ticket.start_date, labelsJson, commentsJson,
+                        JSON.stringify(ticket.brief_items ?? []),
+                        ticket.brief_state ?? 'none', ticket.brief_updated_at ?? null,
                         ticket.created_at || now, ticket.updated_at || now
                     ]
                 );

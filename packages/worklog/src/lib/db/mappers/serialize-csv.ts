@@ -4,7 +4,8 @@ import type { WorklogSnapshot } from './types';
 const CSV_HEADERS = [
     'id', 'board_id', 'title', 'description', 'status', 'priority',
     'ticket_type', 'position', 'due_date', 'start_date', 'labels',
-    'comments', 'created_at', 'updated_at',
+    'comments', 'brief_items', 'brief_state',
+    'brief_updated_at', 'created_at', 'updated_at',
 ] as const;
 
 /**
@@ -37,6 +38,9 @@ function ticketToCsvRow(ticket: Ticket): string {
         (ticket.labels ?? []).join(';'),
         // Comments as JSON string (preserves structure for round-trip)
         JSON.stringify(ticket.comments ?? []),
+        JSON.stringify(ticket.brief_items ?? []),
+        ticket.brief_state ?? 'none',
+        ticket.brief_updated_at ?? '',
         ticket.created_at,
         ticket.updated_at,
     ];

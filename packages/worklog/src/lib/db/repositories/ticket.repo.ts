@@ -1,8 +1,21 @@
 import type Database from '@tauri-apps/plugin-sql';
-import type { Ticket, CreateTicketInput, UpdateTicketInput } from '$lib/components/app/types';
+import type { Ticket, CreateTicketInput, UpdateTicketInput, BriefItem } from '$lib/components/app/types';
 import { generateId } from '$lib/utils';
 
-// SQLite stores labels/comments as JSON strings — deserialize on read
+function parseBriefItems(value: any): BriefItem[] {
+    if (Array.isArray(value)) return value;
+    if (typeof value === 'string') {
+        try {
+            const parsed = JSON.parse(value);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch {
+            return [];
+        }
+    }
+    return [];
+}
+
+// SQLite stores labels/comments/briefs as JSON strings — deserialize on read
 function deserialize(row: any): Ticket {
     return {
         ...row,
@@ -12,6 +25,9 @@ function deserialize(row: any): Ticket {
         start_date: row.start_date ?? null,
         labels: typeof row.labels === 'string' ? JSON.parse(row.labels) : row.labels,
         comments: typeof row.comments === 'string' ? JSON.parse(row.comments) : row.comments,
+        brief_items: parseBriefItems(row.brief_items),
+        brief_state: row.brief_state ?? 'none',
+        brief_updated_at: row.brief_updated_at ?? null,
     };
 }
 
@@ -94,13 +110,16 @@ export async function createTicket(db: Database, input: CreateTicketInput): Prom
         start_date: input.start_date ?? null,
         labels: input.labels ?? [],
         comments: [],
+        brief_items: [],
+        brief_state: 'none',
+        brief_updated_at: null,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
     };
 
     await db.execute(
-        `INSERT INTO tickets (id, board_id, title, description, status, priority, ticket_type, position, due_date, start_date, labels, comments, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO tickets (id, board_id, title, description, status, priority, ticket_type, position, due_date, start_date, labels, comments, brief_items, brief_state, brief_updated_at, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
             ticket.id, ticket.board_id, ticket.title, ticket.description,
             ticket.status,
@@ -111,6 +130,9 @@ export async function createTicket(db: Database, input: CreateTicketInput): Prom
             ticket.start_date,
             JSON.stringify(ticket.labels),
             JSON.stringify(ticket.comments),
+            JSON.stringify(ticket.brief_items),
+            ticket.brief_state,
+            ticket.brief_updated_at,
             ticket.created_at, ticket.updated_at
         ]
     );
@@ -130,7 +152,7 @@ export async function updateTicket(db: Database, id: string, input: UpdateTicket
 
     await db.execute(
         `UPDATE tickets
-     SET title = ?, description = ?, status = ?, priority = ?, ticket_type = ?, position = ?, due_date = ?, start_date = ?, labels = ?, comments = ?, updated_at = ?
+     SET title = ?, description = ?, status = ?, priority = ?, ticket_type = ?, position = ?, due_date = ?, start_date = ?, labels = ?, comments = ?, brief_items = ?, brief_state = ?, brief_updated_at = ?, updated_at = ?
      WHERE id = ?`,
         [
             updated.title, updated.description, updated.status,
@@ -141,6 +163,9 @@ export async function updateTicket(db: Database, id: string, input: UpdateTicket
             updated.start_date,
             JSON.stringify(updated.labels),
             JSON.stringify(updated.comments),
+            JSON.stringify(updated.brief_items ?? []),
+            updated.brief_state,
+            updated.brief_updated_at,
             updated.updated_at, id
         ]
     );

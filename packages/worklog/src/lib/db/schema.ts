@@ -1,4 +1,4 @@
-export const SCHEMA_VERSION = 17;
+export const SCHEMA_VERSION = 18;
 
 export const CREATE_TABLES = `
   CREATE TABLE IF NOT EXISTS workspace_meta (
@@ -44,6 +44,9 @@ export const CREATE_TABLES = `
     start_date  TEXT,
     labels      TEXT NOT NULL DEFAULT '[]',
     comments    TEXT NOT NULL DEFAULT '[]',
+    brief_items       TEXT NOT NULL DEFAULT '[]',
+    brief_state       TEXT NOT NULL DEFAULT 'none',
+    brief_updated_at  TEXT,
     created_at  TEXT NOT NULL,
     updated_at  TEXT NOT NULL
   );

@@ -8,6 +8,7 @@ import {
 } from '$lib/hooks/undo-redo.svelte';
 import { TicketEvents } from '$lib/hooks/events.svelte';
 import { writeCompletionNote } from '$lib/integrations/obsidian.svelte';
+import { getBriefPrompt } from '$lib/hooks/brief-prompt.svelte';
 
 
 // ── Module-level shared state ──────────────────────────────────────────────
@@ -261,6 +262,21 @@ export function getTickets(
             // Integration: write a completion note to Obsidian.
             if (input.status === 'done') {
                 void writeCompletionNote(workspacePath, ticket);
+            }
+
+            // Start brief: prompt once when moving backlog → todo.
+            if (
+                oldTicket!.status === 'backlog' &&
+                input.status === 'todo' &&
+                ticket.brief_state === 'none'
+            ) {
+                getBriefPrompt().open({
+                    id: ticket.id,
+                    title: ticket.title,
+                    description: ticket.description,
+                    items: ticket.brief_items ?? [],
+                    mode: 'start',
+                });
             }
         }
 

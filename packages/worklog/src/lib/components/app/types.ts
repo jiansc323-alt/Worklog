@@ -1,4 +1,11 @@
 export type TicketStatus = "backlog" | "todo" | "in_progress" | "done";
+export type BriefState = "none" | "skipped" | "filled";
+
+export interface BriefItem {
+    known: string;
+    method: string;
+    result: string;
+}
 export type TicketPriority = "p1" | "p2" | "p3";
 export type TicketType = "feature" | "bug" | "chore" | "improvement" | "epic" | "spike" | "story" | "task" | "subtask" | "incident" | "design" | "documentation";
 
@@ -145,6 +152,10 @@ export interface Ticket {
     start_date: string | null;
     labels: string[];
     comments: Comment[];
+    /** Start brief — filled when moving backlog → todo. */
+    brief_items: BriefItem[];
+    brief_state: BriefState;
+    brief_updated_at: string | null;
     created_at: string;
     updated_at: string;
 }
@@ -169,5 +180,8 @@ export type UpdateTicketInput = Partial<
         | "start_date"
         | "labels"
         | "comments"
+        | "brief_items"
+        | "brief_state"
+        | "brief_updated_at"
     >
 >;
